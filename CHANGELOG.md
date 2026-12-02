@@ -9,9 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - API v3 client (preview) in the `AlsendoOne\SDK\V3` namespace, alongside the
-  unchanged v2 client: `V3\AlsendoClient` with `getOrder()` and a raw
-  `request()`, Bearer authentication through `TokenProviderInterface`
-  (`StaticTokenProvider` for now), a JSON/binary-capable HTTP layer
+  unchanged v2 client: `V3\AlsendoClient` covering all v3 endpoints (orders,
+  valuation, dispatch code, cancellation, tracking, dictionary, parcel points,
+  pickup hours, order and batch pickup, waybill and turn-in files as
+  `Document`) plus a raw `request()`, Bearer authentication through
+  `TokenProviderInterface` (`StaticTokenProvider` for now), a JSON/binary-capable HTTP layer
   (`V3\Http\HttpClientInterface`, `GuzzleHttpClient`) and typed errors from
   the `{code, message, errors}` body (`ValidationException` 400,
   `AuthenticationException` 401/403, `NotFoundException` 404, `ApiException`).

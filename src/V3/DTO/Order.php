@@ -99,7 +99,7 @@ final class Order
             self::nullableString($data['pickup_number'] ?? null),
             self::nullableString($data['tracking_url'] ?? null),
             (string) ($data['status'] ?? ''),
-            array_map([OrderShipment::class, 'fromArray'], $data['shipments'] ?? []),
+            array_map([OrderShipment::class, 'fromArray'], array_values((array) ($data['shipments'] ?? []))),
             self::nullableString($data['content'] ?? null),
             self::nullableString($data['comment'] ?? null),
             OrderAddress::fromArray($data['sender'] ?? []),

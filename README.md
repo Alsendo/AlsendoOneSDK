@@ -315,9 +315,35 @@ try {
     echo $e->getStatusCode(), ' ', $e->getErrorCode(), ': ', $e->getMessage();
     print_r($e->getErrors()); // field path => messages (400 only)
 }
-
-$response = $client->request('GET', 'dictionary'); // untyped access to any endpoint
 ```
+
+| Method | Endpoint | Returns |
+|---|---|---|
+| `createOrder(array $order, ?string $system)` | `POST /order` | `OrderSummary` |
+| `getOrders(int $page, int $limit)` | `GET /order` | `OrderSummary[]` |
+| `valuateOrder(array $order, bool $full)` | `POST /order/valuation` | `ServicePrice[]` |
+| `getOrder(int $orderId)` | `GET /order/{id}` | `Order` |
+| `getDispatchCode(int $orderId)` | `GET /order/{id}/dispatch-code` | `?string` |
+| `cancelOrder(int $orderId)` | `POST /order/{id}/cancel` | `void` |
+| `getTracking(string $waybillNumber)` | `GET /tracking/{waybill}` | `Tracking` |
+| `getDictionary()` | `GET /dictionary` | `Dictionary` |
+| `getPoints(string $type, ?string $countryCode, ?string $subtype)` | `GET /point/{type}` | `Point[]` |
+| `getPickupHours(string $postalCode, ?int $serviceId)` | `GET /pickup/hours` | `PickupHours` |
+| `orderPickup(int $orderId, string $date, string $timeFrom, string $timeTo)` | `POST /order/{id}/pickup` | pickup number |
+| `batchPickup(int[] $orderIds, string $date, string $timeFrom, string $timeTo)` | `POST /pickup/batch` | pickup number |
+| `getWaybill(int $orderId)` | `GET /order/{id}/waybill` | `Document` |
+| `getTurnIn(int[] $orderIds)` | `POST /turn-in` | `Document` |
+| `request(string $method, string $path, array $query, ?array $body)` | any | raw `Response` |
+
+`$order` uses the v3 field names of the API specification (`service_id`,
+`address.sender`, `address.receiver`, `shipments`, …). Waybills and turn-in
+copies come back as files: `Document::getContent()`, `getContentType()`,
+`getFilename()` and `saveTo($path)`.
+
+Errors are thrown by HTTP status: `ValidationException` (400),
+`AuthenticationException` (401, 403), `NotFoundException` (404) and
+`ApiException` (any other status, e.g. 503 when a carrier service is
+unavailable); network failures throw `ConnectionException`.
 
 ## Contributing
 
