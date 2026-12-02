@@ -294,6 +294,31 @@ $client = new AlsendoClient(
 );
 ```
 
+## API v3 (preview)
+
+API v3 is a REST API (JSON bodies, HTTP status codes, OAuth 2.0 Bearer tokens).
+Its client lives in the `AlsendoOne\SDK\V3` namespace and does not change the
+v2 client above. OAuth token handling is not part of the SDK yet — pass an
+access token through `StaticTokenProvider` or your own `TokenProviderInterface`.
+
+```php
+use AlsendoOne\SDK\V3\AlsendoClient;
+use AlsendoOne\SDK\V3\Auth\StaticTokenProvider;
+use AlsendoOne\SDK\V3\Exception\ApiException;
+
+$client = new AlsendoClient(new StaticTokenProvider($accessToken));
+
+try {
+    $order = $client->getOrder(467840212);
+    echo $order->getStatus();
+} catch (ApiException $e) {
+    echo $e->getStatusCode(), ' ', $e->getErrorCode(), ': ', $e->getMessage();
+    print_r($e->getErrors()); // field path => messages (400 only)
+}
+
+$response = $client->request('GET', 'dictionary'); // untyped access to any endpoint
+```
+
 ## Contributing
 
 1. Fork the repository

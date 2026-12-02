@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- API v3 client (preview) in the `AlsendoOne\SDK\V3` namespace, alongside the
+  unchanged v2 client: `V3\AlsendoClient` with `getOrder()` and a raw
+  `request()`, Bearer authentication through `TokenProviderInterface`
+  (`StaticTokenProvider` for now), a JSON/binary-capable HTTP layer
+  (`V3\Http\HttpClientInterface`, `GuzzleHttpClient`) and typed errors from
+  the `{code, message, errors}` body (`ValidationException` 400,
+  `AuthenticationException` 401/403, `NotFoundException` 404, `ApiException`).
+
 ## [1.1.0] - 2026-08-18
 
 ### Added
