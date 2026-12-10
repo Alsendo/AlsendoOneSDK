@@ -94,7 +94,7 @@ Notes:
 
 | Method | Description |
 |--------|-------------|
-| `getValuation(array $orderData)` | Get a price quote for given shipment parameters. Prices are returned **in groszy** (1 PLN = 100 groszy) |
+| `getValuation(array $orderData)` | Get a price quote for given shipment parameters. Prices are returned in **minor units** (hundredths) of the account's currency, which `getCurrency()` on each price names (e.g. `PLN`, `RON`) |
 
 ### Orders
 

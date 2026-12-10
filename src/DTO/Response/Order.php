@@ -37,6 +37,7 @@ class Order
     /** @var int|false */
     private $declarationValue;
     private ?string $externalId;
+    private ?string $currency;
 
     /**
      * @param Shipment[] $shipments
@@ -68,7 +69,8 @@ class Order
         $cod,
         ?string $codCurrency,
         $declarationValue,
-        ?string $externalId
+        ?string $externalId,
+        ?string $currency
     ) {
         $this->id = $id;
         $this->supplier = $supplier;
@@ -95,6 +97,7 @@ class Order
         $this->codCurrency = $codCurrency;
         $this->declarationValue = $declarationValue;
         $this->externalId = $externalId;
+        $this->currency = $currency;
     }
 
     /**
@@ -139,7 +142,8 @@ class Order
             $data['cod_currency'] ?? null,
             $declarationValue !== false ? (int) $declarationValue : false,
             // The API serializes externalId as boolean false when absent (CBL-only field).
-            is_string($data['externalId'] ?? null) ? $data['externalId'] : null
+            is_string($data['externalId'] ?? null) ? $data['externalId'] : null,
+            isset($data['currency']) ? (string) $data['currency'] : null
         );
     }
 
@@ -234,8 +238,9 @@ class Order
     }
 
     /**
-     * Creation timestamp in "Y-m-d H:i:s" format (no offset, Europe/Warsaw
-     * time). Note the tracking endpoint uses ISO 8601 instead.
+     * Creation timestamp in "Y-m-d H:i:s" format without an offset, in the
+     * API server's time zone (Europe/Warsaw) for accounts of every market.
+     * Note the tracking endpoint uses ISO 8601 instead.
      */
     public function getCreated(): string
     {
@@ -243,7 +248,8 @@ class Order
     }
 
     /**
-     * Delivery timestamp in "Y-m-d H:i:s" format (Europe/Warsaw), or null.
+     * Delivery timestamp in "Y-m-d H:i:s" format, in the same time zone as
+     * {@see getCreated()}, or null.
      */
     public function getDelivered(): ?string
     {
@@ -251,8 +257,8 @@ class Order
     }
 
     /**
-     * Net price in grosze (1 PLN = 100 groszy). The API serializes the
-     * value as a numeric string; the SDK casts it to int.
+     * Net price in minor units of {@see getCurrency()} (hundredths, e.g. 1650 = 16.50). The API
+     * serializes the value as a numeric string; the SDK casts it to int.
      */
     public function getPrice(): int
     {
@@ -269,7 +275,7 @@ class Order
     }
 
     /**
-     * Gross price in grosze (1 PLN = 100 groszy).
+     * Gross price in minor units of {@see getCurrency()} (hundredths).
      */
     public function getPriceGross(): int
     {
@@ -300,5 +306,14 @@ class Order
     public function getExternalId(): ?string
     {
         return $this->externalId;
+    }
+
+    /**
+     * Currency of the prices (ISO 4217, e.g. "PLN" or "RON") — the currency
+     * of the account's market. Null when the API response carries none.
+     */
+    public function getCurrency(): ?string
+    {
+        return $this->currency;
     }
 }

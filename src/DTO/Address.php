@@ -19,6 +19,9 @@ class Address
     private ?string $stateCode;
     private ?bool $isResidential;
     private ?string $foreignAddressSubtype;
+    private ?string $block;
+    private ?string $entrance;
+    private ?string $floor;
 
     public function __construct(
         ?string $name = null,
@@ -33,7 +36,10 @@ class Address
         ?string $foreignAddressId = null,
         ?string $stateCode = null,
         ?bool $isResidential = null,
-        ?string $foreignAddressSubtype = null
+        ?string $foreignAddressSubtype = null,
+        ?string $block = null,
+        ?string $entrance = null,
+        ?string $floor = null
     ) {
         $this->name = $name;
         $this->contactPerson = $contactPerson;
@@ -48,6 +54,9 @@ class Address
         $this->stateCode = $stateCode;
         $this->isResidential = $isResidential;
         $this->foreignAddressSubtype = $foreignAddressSubtype;
+        $this->block = $block;
+        $this->entrance = $entrance;
+        $this->floor = $floor;
     }
 
     /**
@@ -68,7 +77,10 @@ class Address
             isset($data['foreign_address_id']) ? (string) $data['foreign_address_id'] : null,
             isset($data['state_code']) ? (string) $data['state_code'] : null,
             isset($data['is_residential']) ? (bool) $data['is_residential'] : null,
-            isset($data['foreign_address_subtype']) ? (string) $data['foreign_address_subtype'] : null
+            isset($data['foreign_address_subtype']) ? (string) $data['foreign_address_subtype'] : null,
+            isset($data['block']) ? (string) $data['block'] : null,
+            isset($data['entrance']) ? (string) $data['entrance'] : null,
+            isset($data['floor']) ? (string) $data['floor'] : null
         );
     }
 
@@ -91,6 +103,9 @@ class Address
             'state_code' => $this->stateCode,
             'is_residential' => $this->isResidential,
             'foreign_address_subtype' => $this->foreignAddressSubtype,
+            'block' => $this->block,
+            'entrance' => $this->entrance,
+            'floor' => $this->floor,
         ], static function ($value): bool {
             return $value !== null;
         });
@@ -147,7 +162,9 @@ class Address
     }
 
     /**
-     * State/region code (max 10 chars) — required by some destinations, e.g. the US.
+     * State/region code (max 10 chars): the county (județ) code for Romania,
+     * e.g. "CJ" or "B" for Bucharest, and required by some other destinations,
+     * e.g. the US. {@see \AlsendoOne\SDK\AlsendoClient::getStates()} lists the codes.
      */
     public function getStateCode(): ?string
     {
@@ -167,5 +184,29 @@ class Address
     public function getForeignAddressSubtype(): ?string
     {
         return $this->foreignAddressSubtype;
+    }
+
+    /**
+     * Block of flats (Romanian "bloc"), e.g. "B4".
+     */
+    public function getBlock(): ?string
+    {
+        return $this->block;
+    }
+
+    /**
+     * Staircase entrance (Romanian "scara"), e.g. "2".
+     */
+    public function getEntrance(): ?string
+    {
+        return $this->entrance;
+    }
+
+    /**
+     * Floor (Romanian "etaj"), e.g. "7".
+     */
+    public function getFloor(): ?string
+    {
+        return $this->floor;
     }
 }

@@ -12,6 +12,7 @@ class ValuationPrice
     private ?Service $service;
     private int $price;
     private int $priceGross;
+    private ?string $currency;
     /** @var ValuationOption[] */
     private array $options;
     /** @var ValuationShipment[] */
@@ -27,7 +28,8 @@ class ValuationPrice
         int $price,
         int $priceGross,
         array $options,
-        array $shipments
+        array $shipments,
+        ?string $currency
     ) {
         $this->serviceId = $serviceId;
         $this->service = $service;
@@ -35,6 +37,7 @@ class ValuationPrice
         $this->priceGross = $priceGross;
         $this->options = $options;
         $this->shipments = $shipments;
+        $this->currency = $currency;
     }
 
     /**
@@ -62,7 +65,8 @@ class ValuationPrice
             (int) ($data['price'] ?? 0),
             (int) ($data['price_gross'] ?? 0),
             $options,
-            $shipments
+            $shipments,
+            isset($data['currency']) ? (string) $data['currency'] : null
         );
     }
 
@@ -84,7 +88,7 @@ class ValuationPrice
     }
 
     /**
-     * Net price in grosze (1 PLN = 100 groszy).
+     * Net price in minor units of {@see getCurrency()} (hundredths, e.g. 1650 = 16.50).
      */
     public function getPrice(): int
     {
@@ -92,7 +96,7 @@ class ValuationPrice
     }
 
     /**
-     * Gross price in grosze (1 PLN = 100 groszy).
+     * Gross price in minor units of {@see getCurrency()} (hundredths).
      */
     public function getPriceGross(): int
     {
@@ -113,5 +117,14 @@ class ValuationPrice
     public function getShipments(): array
     {
         return $this->shipments;
+    }
+
+    /**
+     * Currency of the prices (ISO 4217, e.g. "PLN" or "RON") — the currency
+     * of the account's market. Null when the API response carries none.
+     */
+    public function getCurrency(): ?string
+    {
+        return $this->currency;
     }
 }
