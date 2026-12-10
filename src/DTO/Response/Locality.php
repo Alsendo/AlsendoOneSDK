@@ -97,8 +97,10 @@ class Locality
 
     /**
      * Whether street-level data exists for the locality. Without it,
-     * {@see \AlsendoOne\SDK\AlsendoClient::searchStreets()} returns a single
-     * entry with an empty street name carrying the locality's postal codes.
+     * {@see \AlsendoOne\SDK\AlsendoClient::searchStreets()} called with neither
+     * a search phrase nor a postal code returns a single entry with an empty
+     * street name carrying the locality's postal codes; with either of them it
+     * returns an empty list.
      */
     public function hasStreets(): bool
     {

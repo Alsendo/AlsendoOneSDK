@@ -27,6 +27,7 @@ use AlsendoOne\SDK\DTO\Response\WaybillResponse;
 use AlsendoOne\SDK\Exception\ApiException;
 use AlsendoOne\SDK\Http\HttpClientInterface;
 use AlsendoOne\SDK\Http\Response;
+use AlsendoOne\SDK\LocationLookupInterface;
 use AlsendoOne\SDK\Type\Service;
 use PHPUnit\Framework\TestCase;
 
@@ -563,6 +564,7 @@ class AlsendoClientTest extends TestCase
     public function testClientImplementsInterface(): void
     {
         $this->assertInstanceOf(AlsendoClientInterface::class, $this->client);
+        $this->assertInstanceOf(LocationLookupInterface::class, $this->client);
     }
 
     public function testApiErrorThrowsApiException(): void

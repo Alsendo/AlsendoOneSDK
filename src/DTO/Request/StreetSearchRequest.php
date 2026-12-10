@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace AlsendoOne\SDK\DTO\Request;
 
 use AlsendoOne\SDK\DTO\Response\Locality;
+use InvalidArgumentException;
 
 /**
  * Parameters of {@see \AlsendoOne\SDK\AlsendoClient::searchStreets()}.
@@ -54,16 +55,22 @@ class StreetSearchRequest
      * {@see \AlsendoOne\SDK\AlsendoClient::searchLocalities()}, keeping its
      * district so a Bucharest sector is not mixed with the others. A county
      * without a code is sent by name.
+     *
+     * @throws InvalidArgumentException when the locality has no county, which the street search requires
      */
     public static function fromLocality(Locality $locality): self
     {
+        $county = $locality->getStateCode() ?? $locality->getStateName();
+        if ($county === null || $county === '') {
+            throw new InvalidArgumentException(sprintf(
+                'Locality "%s" has no county, which the street search requires.',
+                $locality->getCity()
+            ));
+        }
+
         $area = $locality->getArea();
 
-        return new self(
-            $locality->getCity(),
-            $locality->getStateCode() ?? $locality->getStateName() ?? '',
-            $area !== '' ? $area : null
-        );
+        return new self($locality->getCity(), $county, $area !== '' ? $area : null);
     }
 
     public function setCity(string $city): self

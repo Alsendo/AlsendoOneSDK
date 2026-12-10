@@ -14,8 +14,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `StreetPostalCode`) and `getStates()` (`State[]`), backed by the API v2
   `locality/`, `street/` and `state/` endpoints.
   `StreetSearchRequest::fromLocality()` builds the street search from a
-  locality result. Classes implementing `AlsendoClientInterface` themselves
-  need the three new methods.
+  locality result.
+- `LocationLookupInterface` — the contract of the three lookups, implemented
+  by `AlsendoClient` next to `AlsendoClientInterface`, which is unchanged.
 
 ## [1.1.0] - 2026-08-18
 

@@ -112,7 +112,15 @@ $localities = $client->searchLocalities(LocalitySearchRequest::create('bucur'));
 $locality = $localities[0]; // Bucuresti, state code "B", area "Sectorul 1"
 
 // 2. The street and the postal code whose house number range covers the address.
-$streets = $client->searchStreets(StreetSearchRequest::fromLocality($locality)->setSearch('victoriei'));
+//    A locality without street data is searched without a phrase (see the notes).
+$streetSearch = StreetSearchRequest::fromLocality($locality);
+if ($locality->hasStreets()) {
+    $streetSearch->setSearch('victoriei');
+}
+$streets = $client->searchStreets($streetSearch);
+if ($streets === []) {
+    throw new RuntimeException('No street of this locality matches the search.');
+}
 $street = $streets[0];
 $postalCode = $street->getPostalCodes()[0]; // check getHouseNumbers() to pick the right one
 
@@ -122,7 +130,7 @@ $receiver = new Address(
     'Ion Popescu',                         // contact person
     'ion.popescu@example.ro',              // email
     '+40712345678',                        // phone
-    $street->getStreet() . ' 31',          // line1
+    trim($street->getStreet() . ' 31'),    // line1
     null,                                  // line2
     $postalCode->getPostalCode(),          // postal code
     $locality->getCity(),                  // city
@@ -137,10 +145,13 @@ Notes:
 - A locality with a single postal code carries it in `Locality::getPostalCode()`,
   so step 2 is optional there.
 - For a locality without street data (`Locality::hasStreets()` is `false`),
-  `searchStreets()` returns one entry with an empty street name holding the
-  locality's postal codes.
+  `searchStreets()` called with neither a search phrase nor a postal code
+  returns one entry with an empty street name holding the locality's postal
+  codes. With a phrase or a postal code it returns an empty list.
 - `getStates()` suits a county drop-down; a county without an official code
   has a `null` state code.
+- The three methods are described by `LocationLookupInterface`, which
+  `AlsendoClient` implements next to `AlsendoClientInterface`.
 
 ### Pricing
 

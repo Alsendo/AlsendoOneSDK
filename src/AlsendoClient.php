@@ -38,7 +38,7 @@ use Composer\InstalledVersions;
  * use the {@see request()} method directly, which returns a {@see Response} object
  * with {@see Response::getResponseData()} providing the raw array.
  */
-class AlsendoClient implements AlsendoClientInterface
+class AlsendoClient implements AlsendoClientInterface, LocationLookupInterface
 {
     /**
      * Base URL of the sandbox environment. Pass as the $baseUrl constructor
