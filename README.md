@@ -105,6 +105,11 @@ Notes:
 | `getOrders(int $page = 1, int $limit = 10)` | List orders with pagination (max 25 per page) |
 | `cancelOrder(int $orderId)` | Cancel an order |
 
+Pick the service with `OrderRequest::setService(Service::from(Service::SamedayRomaniaNextDay))`.
+`Service` lists the services of every market (Polish and Romanian carriers);
+for a service it does not list yet, pass the id from `getServiceStructure()`
+with `OrderRequest::setServiceId(int)`.
+
 ### Pickup scheduling
 
 | Method | Description |

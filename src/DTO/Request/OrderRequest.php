@@ -9,7 +9,7 @@ use AlsendoOne\SDK\Type\Service;
 
 class OrderRequest
 {
-    private ?Service $service = null;
+    private ?int $serviceId = null;
     private ?Address $senderAddress = null;
     private ?Address $receiverAddress = null;
     /** @var ShipmentRequest[] */
@@ -32,7 +32,19 @@ class OrderRequest
 
     public function setService(?Service $service): self
     {
-        $this->service = $service;
+        $this->serviceId = $service !== null ? $service->value : null;
+
+        return $this;
+    }
+
+    /**
+     * Raw service id, for a service the {@see Service} class does not list
+     * yet (new carriers reach the API before an SDK release). Ids come from
+     * {@see \AlsendoOne\SDK\AlsendoClient::getServiceStructure()}.
+     */
+    public function setServiceId(?int $serviceId): self
+    {
+        $this->serviceId = $serviceId;
 
         return $this;
     }
@@ -150,7 +162,7 @@ class OrderRequest
     public function toArray(): array
     {
         $data = [
-            'service_id' => $this->service !== null ? $this->service->value : null,
+            'service_id' => $this->serviceId,
             'address' => ($this->senderAddress !== null || $this->receiverAddress !== null)
                 ? array_filter([
                     'sender' => $this->senderAddress !== null ? $this->senderAddress->toArray() : null,
