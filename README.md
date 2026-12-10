@@ -90,6 +90,69 @@ Notes:
   fetch once, cache, and filter locally. Consider raising the HTTP timeout
   (see below).
 
+### Locations
+
+| Method | Description |
+|--------|-------------|
+| `searchLocalities(LocalitySearchRequest $request)` | Find localities of your market by name (at least 3 characters) or postal code |
+| `searchStreets(StreetSearchRequest $request)` | Find streets of a locality, each with its postal codes and house number ranges |
+| `getStates()` | List the counties of your market, alphabetically, with the code to put into `state_code` |
+
+The lookups search the market of the account behind your API credentials
+(e.g. Romania for an Ecolet account). A typical flow fills a receiver
+address from what the customer types:
+
+```php
+use AlsendoOne\SDK\DTO\Address;
+use AlsendoOne\SDK\DTO\Request\LocalitySearchRequest;
+use AlsendoOne\SDK\DTO\Request\StreetSearchRequest;
+
+// 1. The locality — Bucharest is listed once per sector.
+$localities = $client->searchLocalities(LocalitySearchRequest::create('bucur'));
+$locality = $localities[0]; // Bucuresti, state code "B", area "Sectorul 1"
+
+// 2. The street and the postal code whose house number range covers the address.
+//    A locality without street data is searched without a phrase (see the notes).
+$streetSearch = StreetSearchRequest::fromLocality($locality);
+if ($locality->hasStreets()) {
+    $streetSearch->setSearch('victoriei');
+}
+$streets = $client->searchStreets($streetSearch);
+if ($streets === []) {
+    throw new RuntimeException('No street of this locality matches the search.');
+}
+$street = $streets[0];
+$postalCode = $street->getPostalCodes()[0]; // check getHouseNumbers() to pick the right one
+
+// 3. The receiver address of the order.
+$receiver = new Address(
+    'Ion Popescu',                         // name
+    'Ion Popescu',                         // contact person
+    'ion.popescu@example.ro',              // email
+    '+40712345678',                        // phone
+    trim($street->getStreet() . ' 31'),    // line1
+    null,                                  // line2
+    $postalCode->getPostalCode(),          // postal code
+    $locality->getCity(),                  // city
+    'RO',                                  // country code
+    null,                                  // foreign address id
+    $locality->getStateCode()              // state code
+);
+```
+
+Notes:
+
+- A locality with a single postal code carries it in `Locality::getPostalCode()`,
+  so step 2 is optional there.
+- For a locality without street data (`Locality::hasStreets()` is `false`),
+  `searchStreets()` called with neither a search phrase nor a postal code
+  returns one entry with an empty street name holding the locality's postal
+  codes. With a phrase or a postal code it returns an empty list.
+- `getStates()` suits a county drop-down; a county without an official code
+  has a `null` state code.
+- The three methods are described by `LocationLookupInterface`, which
+  `AlsendoClient` implements next to `AlsendoClientInterface`.
+
 ### Pricing
 
 | Method | Description |
