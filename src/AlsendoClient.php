@@ -41,6 +41,14 @@ class AlsendoClient implements AlsendoClientInterface
      */
     public const SANDBOX_URL = 'https://panel-sandbox.apaczka.pl/api/v2/';
 
+    /**
+     * Base URL for accounts of the Romanian (Ecolet) market. It is currently
+     * the same host as the default one, since the API resolves the market
+     * from the account; pass this constant as $baseUrl so that a dedicated
+     * Ecolet host, if one is introduced, arrives with an SDK update.
+     */
+    public const ECOLET_URL = 'https://www.apaczka.pl/api/v2/';
+
     private const DEFAULT_BASE_URL = 'https://www.apaczka.pl/api/v2/';
     private const PACKAGE_NAME = 'alsendo/alsendo-one-sdk';
 

@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `CustomerRegisterRequest`: `setTaxId()` (the CUI for Romania, the NIP for
   Poland; same field as `setNip()`) and `setIsVatPayer()`. A Romanian (Ecolet)
   partner registers Romanian customers.
+- `AlsendoClient::ECOLET_URL` — the base URL for Romanian (Ecolet) accounts,
+  currently the same host as the default one.
 
 ### Changed
 - `getPoints()` no longer defaults the country to `PL`: without a country

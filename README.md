@@ -137,7 +137,9 @@ These endpoints require dedicated partner privileges on the calling application.
 | `checkData(string $vatId)` | Validate a VAT id (rate-limited to 100 calls/day); throws on an invalid id |
 
 The new account belongs to the partner's market, so a Romanian (Ecolet)
-partner registers Romanian customers. For a Romanian company pass the CUI as
+partner registers Romanian customers. Romanian accounts use
+`AlsendoClient::ECOLET_URL` as the base URL; today it is the same host as the
+default one, because the API resolves the market from the account. For a Romanian company pass the CUI as
 the tax number and a Romanian IBAN for COD payouts:
 
 ```php
@@ -157,7 +159,12 @@ $registered = $client->registerCustomer(
 
 // The new customer's own client sees the Romanian market: points without a
 // country code are Romanian ones.
-$customerClient = new AlsendoClient($registered->getAppId(), $registered->getAppSecret());
+$customerClient = new AlsendoClient(
+    $registered->getAppId(),
+    $registered->getAppSecret(),
+    null,
+    AlsendoClient::ECOLET_URL
+);
 $samedayLockers = $customerClient->getPoints('SAMEDAY');
 ```
 
