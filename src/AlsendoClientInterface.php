@@ -5,15 +5,20 @@ declare(strict_types=1);
 namespace AlsendoOne\SDK;
 
 use AlsendoOne\SDK\DTO\Request\CustomerRegisterRequest;
+use AlsendoOne\SDK\DTO\Request\LocalitySearchRequest;
 use AlsendoOne\SDK\DTO\Request\OrderRequest;
+use AlsendoOne\SDK\DTO\Request\StreetSearchRequest;
 use AlsendoOne\SDK\DTO\Response\AccessPoint;
 use AlsendoOne\SDK\DTO\Response\CustomerRegisterResponse;
 use AlsendoOne\SDK\DTO\Response\DispatchCodeResponse;
+use AlsendoOne\SDK\DTO\Response\Locality;
 use AlsendoOne\SDK\DTO\Response\Order;
 use AlsendoOne\SDK\DTO\Response\OrderShort;
 use AlsendoOne\SDK\DTO\Response\PickupHoursResponse;
 use AlsendoOne\SDK\DTO\Response\PickupResponse;
 use AlsendoOne\SDK\DTO\Response\ServiceStructure;
+use AlsendoOne\SDK\DTO\Response\State;
+use AlsendoOne\SDK\DTO\Response\Street;
 use AlsendoOne\SDK\DTO\Response\TrackingResponse;
 use AlsendoOne\SDK\DTO\Response\TurnInResponse;
 use AlsendoOne\SDK\DTO\Response\Valuation;
@@ -105,6 +110,24 @@ interface AlsendoClientInterface
      * @throws ApiException
      */
     public function getPoints(string $supplier, string $countryCode = 'PL', string $subtype = ''): array;
+
+    /**
+     * @return Locality[]
+     * @throws ApiException
+     */
+    public function searchLocalities(LocalitySearchRequest $request): array;
+
+    /**
+     * @return Street[]
+     * @throws ApiException
+     */
+    public function searchStreets(StreetSearchRequest $request): array;
+
+    /**
+     * @return State[]
+     * @throws ApiException
+     */
+    public function getStates(): array;
 
     /**
      * @param CustomerRegisterRequest|array<string, mixed> $customerData

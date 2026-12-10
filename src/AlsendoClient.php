@@ -6,15 +6,20 @@ namespace AlsendoOne\SDK;
 
 use AlsendoOne\SDK\Auth\SignatureGenerator;
 use AlsendoOne\SDK\DTO\Request\CustomerRegisterRequest;
+use AlsendoOne\SDK\DTO\Request\LocalitySearchRequest;
 use AlsendoOne\SDK\DTO\Request\OrderRequest;
+use AlsendoOne\SDK\DTO\Request\StreetSearchRequest;
 use AlsendoOne\SDK\DTO\Response\AccessPoint;
 use AlsendoOne\SDK\DTO\Response\CustomerRegisterResponse;
 use AlsendoOne\SDK\DTO\Response\DispatchCodeResponse;
+use AlsendoOne\SDK\DTO\Response\Locality;
 use AlsendoOne\SDK\DTO\Response\Order;
 use AlsendoOne\SDK\DTO\Response\OrderShort;
 use AlsendoOne\SDK\DTO\Response\PickupHoursResponse;
 use AlsendoOne\SDK\DTO\Response\PickupResponse;
 use AlsendoOne\SDK\DTO\Response\ServiceStructure;
+use AlsendoOne\SDK\DTO\Response\State;
+use AlsendoOne\SDK\DTO\Response\Street;
 use AlsendoOne\SDK\DTO\Response\TrackingResponse;
 use AlsendoOne\SDK\DTO\Response\TurnInResponse;
 use AlsendoOne\SDK\DTO\Response\Valuation;
@@ -323,6 +328,62 @@ class AlsendoClient implements AlsendoClientInterface
         return array_values(array_map(
             fn (array $item) => AccessPoint::fromArray($item),
             $data['points'] ?? []
+        ));
+    }
+
+    // --- Locations ---
+
+    /**
+     * Search localities of the customer's market by name or postal code.
+     *
+     * Use the result to fill an order address: city, county code
+     * ({@see Locality::getStateCode()}) and, for a locality with a single
+     * postal code, the code itself. Otherwise pick the postal code per street
+     * with {@see searchStreets()}.
+     *
+     * @return Locality[]
+     * @throws ApiException
+     */
+    public function searchLocalities(LocalitySearchRequest $request): array
+    {
+        $data = $this->request('locality/', $request->toArray())->getResponseData();
+
+        return array_values(array_map(
+            fn (array $item) => Locality::fromArray($item),
+            $data['localities'] ?? []
+        ));
+    }
+
+    /**
+     * Search streets of a locality, each with its postal codes and the house
+     * number ranges they cover.
+     *
+     * @return Street[]
+     * @throws ApiException
+     */
+    public function searchStreets(StreetSearchRequest $request): array
+    {
+        $data = $this->request('street/', $request->toArray())->getResponseData();
+
+        return array_values(array_map(
+            fn (array $item) => Street::fromArray($item),
+            $data['streets'] ?? []
+        ));
+    }
+
+    /**
+     * List the counties (states) of the customer's market, alphabetically.
+     *
+     * @return State[]
+     * @throws ApiException
+     */
+    public function getStates(): array
+    {
+        $data = $this->request('state/')->getResponseData();
+
+        return array_values(array_map(
+            fn (array $item) => State::fromArray($item),
+            $data['states'] ?? []
         ));
     }
 

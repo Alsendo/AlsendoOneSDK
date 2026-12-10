@@ -7,13 +7,19 @@ namespace AlsendoOne\SDK\Tests\Unit;
 use AlsendoOne\SDK\AlsendoClient;
 use AlsendoOne\SDK\AlsendoClientInterface;
 use AlsendoOne\SDK\DTO\Request\CustomerRegisterRequest;
+use AlsendoOne\SDK\DTO\Request\LocalitySearchRequest;
+use AlsendoOne\SDK\DTO\Request\StreetSearchRequest;
 use AlsendoOne\SDK\DTO\Response\AccessPoint;
 use AlsendoOne\SDK\DTO\Response\DispatchCodeResponse;
+use AlsendoOne\SDK\DTO\Response\Locality;
 use AlsendoOne\SDK\DTO\Response\Order;
 use AlsendoOne\SDK\DTO\Response\OrderShort;
 use AlsendoOne\SDK\DTO\Response\PickupHoursResponse;
 use AlsendoOne\SDK\DTO\Response\PickupResponse;
 use AlsendoOne\SDK\DTO\Response\ServiceStructure;
+use AlsendoOne\SDK\DTO\Response\State;
+use AlsendoOne\SDK\DTO\Response\Street;
+use AlsendoOne\SDK\DTO\Response\StreetPostalCode;
 use AlsendoOne\SDK\DTO\Response\TrackingResponse;
 use AlsendoOne\SDK\DTO\Response\TurnInResponse;
 use AlsendoOne\SDK\DTO\Response\Valuation;
@@ -360,6 +366,95 @@ class AlsendoClientTest extends TestCase
         $this->assertSame('Punkt Krakow', $result[0]->getName());
     }
 
+    public function testSearchLocalities(): void
+    {
+        $this->expectPost('https://api.example.com/api/v2/locality/', ['search' => 'bucur', 'limit' => 5], [
+            'localities' => [
+                [
+                    'city' => 'Bucuresti',
+                    'state_code' => 'B',
+                    'state_name' => 'Bucuresti',
+                    'area' => 'Sectorul 1',
+                    'postal_code' => null,
+                    'postal_code_count' => 3255,
+                    'has_streets' => true,
+                ],
+                [
+                    'city' => 'Bucu',
+                    'state_code' => 'IL',
+                    'state_name' => 'Ialomita',
+                    'area' => 'Bucu',
+                    'postal_code' => '927060',
+                    'postal_code_count' => 1,
+                    'has_streets' => false,
+                ],
+            ],
+        ]);
+
+        $result = $this->client->searchLocalities(LocalitySearchRequest::create('bucur')->setLimit(5));
+
+        $this->assertCount(2, $result);
+        $this->assertInstanceOf(Locality::class, $result[0]);
+        $this->assertSame('Bucuresti', $result[0]->getCity());
+        $this->assertSame('B', $result[0]->getStateCode());
+        $this->assertSame('Sectorul 1', $result[0]->getArea());
+        $this->assertNull($result[0]->getPostalCode());
+        $this->assertSame(3255, $result[0]->getPostalCodeCount());
+        $this->assertTrue($result[0]->hasStreets());
+        $this->assertSame('927060', $result[1]->getPostalCode());
+        $this->assertFalse($result[1]->hasStreets());
+    }
+
+    public function testSearchStreets(): void
+    {
+        $this->expectPost(
+            'https://api.example.com/api/v2/street/',
+            ['city' => 'Bucuresti', 'state_code' => 'B', 'area' => 'Sectorul 1', 'search' => 'victor'],
+            [
+                'streets' => [
+                    [
+                        'street' => 'Calea Victoriei',
+                        'postal_codes' => [
+                            ['postal_code' => '010061', 'house_numbers' => '29-37', 'area' => 'Sectorul 1'],
+                            ['postal_code' => '010062', 'house_numbers' => '39-45', 'area' => 'Sectorul 1'],
+                        ],
+                    ],
+                ],
+            ]
+        );
+
+        $result = $this->client->searchStreets(
+            StreetSearchRequest::create('Bucuresti', 'B')->setArea('Sectorul 1')->setSearch('victor')
+        );
+
+        $this->assertCount(1, $result);
+        $this->assertInstanceOf(Street::class, $result[0]);
+        $this->assertSame('Calea Victoriei', $result[0]->getStreet());
+        $this->assertCount(2, $result[0]->getPostalCodes());
+        $this->assertInstanceOf(StreetPostalCode::class, $result[0]->getPostalCodes()[1]);
+        $this->assertSame('010062', $result[0]->getPostalCodes()[1]->getPostalCode());
+        $this->assertSame('39-45', $result[0]->getPostalCodes()[1]->getHouseNumbers());
+        $this->assertSame('Sectorul 1', $result[0]->getPostalCodes()[1]->getArea());
+    }
+
+    public function testGetStates(): void
+    {
+        $this->expectPost('https://api.example.com/api/v2/state/', [], [
+            'states' => [
+                ['state_code' => 'AB', 'state_name' => 'Alba'],
+                ['state_code' => null, 'state_name' => 'Bayern'],
+            ],
+        ]);
+
+        $result = $this->client->getStates();
+
+        $this->assertCount(2, $result);
+        $this->assertInstanceOf(State::class, $result[0]);
+        $this->assertSame('AB', $result[0]->getStateCode());
+        $this->assertSame('Alba', $result[0]->getStateName());
+        $this->assertNull($result[1]->getStateCode());
+    }
+
     public function testGetTracking(): void
     {
         $responseData = [
@@ -566,6 +661,27 @@ class AlsendoClientTest extends TestCase
             });
 
         $client->getServiceStructure();
+    }
+
+    /**
+     * Expects one POST to the given URL carrying the given request parameters.
+     * @param array<string, mixed> $expectedRequest
+     * @param array<string, mixed> $responseData
+     */
+    private function expectPost(string $expectedUrl, array $expectedRequest, array $responseData): void
+    {
+        $this->httpClient->expects($this->once())
+            ->method('post')
+            ->willReturnCallback(function (string $url, array $params) use ($expectedUrl, $expectedRequest, $responseData) {
+                $this->assertSame($expectedUrl, $url);
+                $this->assertSame($expectedRequest, json_decode($params['request'], true));
+
+                return new Response(200, json_encode([
+                    'status' => 200,
+                    'message' => 'OK',
+                    'response' => $responseData,
+                ]));
+            });
     }
 
     /**
