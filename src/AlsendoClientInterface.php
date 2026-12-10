@@ -104,7 +104,7 @@ interface AlsendoClientInterface
      * @return AccessPoint[]
      * @throws ApiException
      */
-    public function getPoints(string $supplier, string $countryCode = 'PL', string $subtype = ''): array;
+    public function getPoints(string $supplier, string $countryCode = '', string $subtype = ''): array;
 
     /**
      * @param CustomerRegisterRequest|array<string, mixed> $customerData

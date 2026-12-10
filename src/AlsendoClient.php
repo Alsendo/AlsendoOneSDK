@@ -306,14 +306,17 @@ class AlsendoClient implements AlsendoClientInterface
      * Get access points (pickup/drop-off locations) for a supplier.
      *
      * @param string $supplier Supplier code (e.g. "INPOST", "DPD", "DHL")
-     * @param string $countryCode Country code (default: "PL")
+     * @param string $countryCode Country code (e.g. "RO"); empty for the country of the account's market
      * @param string $subtype Optional point subtype filter
      * @return AccessPoint[]
      * @throws ApiException
      */
-    public function getPoints(string $supplier, string $countryCode = 'PL', string $subtype = ''): array
+    public function getPoints(string $supplier, string $countryCode = '', string $subtype = ''): array
     {
-        $params = ['country_code' => $countryCode];
+        $params = [];
+        if ($countryCode !== '') {
+            $params['country_code'] = $countryCode;
+        }
         if ($subtype !== '') {
             $params['subtype'] = $subtype;
         }
