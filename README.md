@@ -105,6 +105,9 @@ Notes:
 | `getOrders(int $page = 1, int $limit = 10)` | List orders with pagination (max 25 per page) |
 | `cancelOrder(int $orderId)` | Cancel an order |
 
+A Romanian address can carry the block of flats, staircase and floor:
+`(new Address('Ion Popescu', ...))->setBlock('B4')->setEntrance('2')->setFloor('7')`.
+
 ### Pickup scheduling
 
 | Method | Description |

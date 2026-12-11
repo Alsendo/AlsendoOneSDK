@@ -10,11 +10,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - `Address`: `block`, `entrance` and `floor` — the Romanian block of flats,
   staircase and floor, sent with the address and read from order responses.
+  Set them with `setBlock()`, `setEntrance()` and `setFloor()`.
 - `getCurrency()` on `ValuationPrice`, `ValuationOption`, `ValuationShipment`,
   `Order` and `Shipment` — the currency of the prices, which is the currency
   of the account's market (`PLN`, `RON`).
 - `CodRequest`: `setCountryCode()`, `setSwiftBic()` and `setBankName()` for a
-  COD payout account outside Poland.
+  COD payout account outside Poland given with `setBankAccount()`; without a
+  bank account the API uses the account's default COD bank account.
 
 ### Changed
 - Amounts are documented as minor units (hundredths) of `getCurrency()`

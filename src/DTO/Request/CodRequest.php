@@ -71,7 +71,9 @@ class CodRequest
 
     /**
      * Country of the payout bank account (ISO 3166-1 alpha-2), e.g. "RO".
-     * Required for an account outside Poland.
+     * Goes with {@see setBankAccount()} when that account is outside Poland.
+     * Without a bank account the API pays out to the account's default COD
+     * bank account and fills the country, SWIFT/BIC and bank name itself.
      */
     public function setCountryCode(?string $countryCode): self
     {
@@ -81,8 +83,8 @@ class CodRequest
     }
 
     /**
-     * SWIFT/BIC of the payout bank; required with the account country for
-     * some COD currencies.
+     * SWIFT/BIC of the payout bank given with {@see setBankAccount()};
+     * required with the account country for some COD currencies.
      */
     public function setSwiftBic(?string $swiftBic): self
     {

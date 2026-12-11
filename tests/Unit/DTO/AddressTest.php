@@ -80,4 +80,19 @@ class AddressTest extends TestCase
         $this->assertArrayNotHasKey('entrance', $data);
         $this->assertArrayNotHasKey('floor', $data);
     }
+
+    public function testSettersFillBlockEntranceAndFloor(): void
+    {
+        $address = (new Address('Ion Popescu', null, null, null, 'Strada Exemplu 2', null, '400001', 'Cluj-Napoca', 'RO'))
+            ->setBlock('B4')
+            ->setEntrance('2')
+            ->setFloor('7');
+
+        $data = $address->toArray();
+
+        $this->assertSame('B4', $data['block']);
+        $this->assertSame('2', $data['entrance']);
+        $this->assertSame('7', $data['floor']);
+        $this->assertArrayNotHasKey('foreign_address_subtype', $data);
+    }
 }

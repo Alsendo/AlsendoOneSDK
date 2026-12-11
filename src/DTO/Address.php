@@ -189,6 +189,36 @@ class Address
     /**
      * Block of flats (Romanian "bloc"), e.g. "B4".
      */
+    public function setBlock(?string $block): self
+    {
+        $this->block = $block;
+
+        return $this;
+    }
+
+    /**
+     * Staircase entrance (Romanian "scara"), e.g. "2".
+     */
+    public function setEntrance(?string $entrance): self
+    {
+        $this->entrance = $entrance;
+
+        return $this;
+    }
+
+    /**
+     * Floor (Romanian "etaj"), e.g. "7".
+     */
+    public function setFloor(?string $floor): self
+    {
+        $this->floor = $floor;
+
+        return $this;
+    }
+
+    /**
+     * Block of flats (Romanian "bloc"), e.g. "B4".
+     */
     public function getBlock(): ?string
     {
         return $this->block;
