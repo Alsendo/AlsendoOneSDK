@@ -5,6 +5,24 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- `CustomerRegisterRequest`: `setTaxId()` (the CUI for Romania, the NIP for
+  Poland; same field as `setNip()`) and `setIsVatPayer()`. A Romanian (Ecolet)
+  partner registers Romanian customers.
+- `AlsendoClient::ECOLET_URL` — the base URL for Romanian (Ecolet) accounts,
+  currently the same host as the default one.
+
+### Changed
+- `getPoints()` no longer defaults the country to `PL`: without a country
+  code the API returns the points of the account's market country (Poland for
+  Polish accounts, Romania for Romanian ones). Passing a country code works
+  as before.
+- `setNip()` is documented as the tax number of the partner's market rather
+  than a Polish VAT id. The README notes that API messages are in the user's
+  language for Polish accounts and in English for Romanian ones.
+
 ## [1.1.0] - 2026-08-18
 
 ### Added

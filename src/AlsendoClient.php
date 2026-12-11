@@ -41,6 +41,14 @@ class AlsendoClient implements AlsendoClientInterface
      */
     public const SANDBOX_URL = 'https://panel-sandbox.apaczka.pl/api/v2/';
 
+    /**
+     * Base URL for accounts of the Romanian (Ecolet) market. It is currently
+     * the same host as the default one, since the API resolves the market
+     * from the account; pass this constant as $baseUrl so that a dedicated
+     * Ecolet host, if one is introduced, arrives with an SDK update.
+     */
+    public const ECOLET_URL = 'https://www.apaczka.pl/api/v2/';
+
     private const DEFAULT_BASE_URL = 'https://www.apaczka.pl/api/v2/';
     private const PACKAGE_NAME = 'alsendo/alsendo-one-sdk';
 
@@ -306,14 +314,17 @@ class AlsendoClient implements AlsendoClientInterface
      * Get access points (pickup/drop-off locations) for a supplier.
      *
      * @param string $supplier Supplier code (e.g. "INPOST", "DPD", "DHL")
-     * @param string $countryCode Country code (default: "PL")
+     * @param string $countryCode Country code (e.g. "RO"); empty for the country of the account's market
      * @param string $subtype Optional point subtype filter
      * @return AccessPoint[]
      * @throws ApiException
      */
-    public function getPoints(string $supplier, string $countryCode = 'PL', string $subtype = ''): array
+    public function getPoints(string $supplier, string $countryCode = '', string $subtype = ''): array
     {
-        $params = ['country_code' => $countryCode];
+        $params = [];
+        if ($countryCode !== '') {
+            $params['country_code'] = $countryCode;
+        }
         if ($subtype !== '') {
             $params['subtype'] = $subtype;
         }

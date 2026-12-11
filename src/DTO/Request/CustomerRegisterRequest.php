@@ -8,7 +8,9 @@ namespace AlsendoOne\SDK\DTO\Request;
  * Customer registration payload for the customer_register/ endpoint.
  *
  * Note: the endpoint is partner-gated — the calling application needs the
- * "register via API" privilege granted by Apaczka.
+ * "register via API" privilege granted by Apaczka. The new account belongs to
+ * the partner's market: a Romanian (Ecolet) partner registers Romanian
+ * customers.
  */
 class CustomerRegisterRequest
 {
@@ -20,6 +22,7 @@ class CustomerRegisterRequest
     private ?string $companyName = null;
     private ?string $promoCode = null;
     private ?string $codBankAccountNumber = null;
+    private ?bool $isVatPayer = null;
 
     public static function create(): self
     {
@@ -64,11 +67,33 @@ class CustomerRegisterRequest
     }
 
     /**
-     * Polish VAT id; when present the customer is registered as a company.
+     * Tax number of the company in the partner's market: the NIP in Poland,
+     * the CUI in Romania (with or without the "RO" prefix). When present the
+     * customer is registered as a company. Same field as {@see setTaxId()}.
      */
     public function setNip(?string $nip): self
     {
         $this->nip = $nip;
+
+        return $this;
+    }
+
+    /**
+     * Tax number of the company in the partner's market (CUI in Romania,
+     * NIP in Poland); sent in the same field as {@see setNip()}.
+     */
+    public function setTaxId(?string $taxId): self
+    {
+        return $this->setNip($taxId);
+    }
+
+    /**
+     * Whether the company is a VAT payer (Romanian "platitor de TVA"). Left
+     * unset, the API takes it from the company registry when it can.
+     */
+    public function setIsVatPayer(?bool $isVatPayer): self
+    {
+        $this->isVatPayer = $isVatPayer;
 
         return $this;
     }
@@ -87,6 +112,10 @@ class CustomerRegisterRequest
         return $this;
     }
 
+    /**
+     * Bank account for COD payouts — an IBAN of the partner's market, e.g. a
+     * Romanian IBAN for a Romanian customer.
+     */
     public function setCodBankAccountNumber(?string $codBankAccountNumber): self
     {
         $this->codBankAccountNumber = $codBankAccountNumber;
@@ -95,7 +124,7 @@ class CustomerRegisterRequest
     }
 
     /**
-     * @return array<string, string>
+     * @return array<string, string|bool>
      */
     public function toArray(): array
     {
@@ -108,6 +137,7 @@ class CustomerRegisterRequest
             'company_name' => $this->companyName,
             'promo_code' => $this->promoCode,
             'cod_bank_account_number' => $this->codBankAccountNumber,
+            'is_vat_payer' => $this->isVatPayer,
         ], static function ($value): bool {
             return $value !== null;
         });

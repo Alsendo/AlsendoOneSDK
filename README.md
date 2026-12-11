@@ -78,7 +78,7 @@ You can obtain your API credentials in the [Apaczka panel](https://www.apaczka.p
 
 | Method | Description |
 |--------|-------------|
-| `getPoints(string $supplier, string $countryCode = 'PL', string $subtype = '')` | Get pickup/drop-off points for a courier (e.g. InPost lockers) |
+| `getPoints(string $supplier, string $countryCode = '', string $subtype = '')` | Get pickup/drop-off points for a courier (e.g. InPost lockers); without a country code, the points of the account's market country |
 
 Notes:
 
@@ -136,6 +136,39 @@ These endpoints require dedicated partner privileges on the calling application.
 | `registerCustomer(CustomerRegisterRequest\|array $customerData)` | Register a new customer account; returns provisioned API credentials |
 | `checkData(string $vatId)` | Validate a VAT id (rate-limited to 100 calls/day); throws on an invalid id |
 
+The new account belongs to the partner's market, so a Romanian (Ecolet)
+partner registers Romanian customers. Romanian accounts use
+`AlsendoClient::ECOLET_URL` as the base URL; today it is the same host as the
+default one, because the API resolves the market from the account. For a Romanian company pass the CUI as
+the tax number and a Romanian IBAN for COD payouts:
+
+```php
+use AlsendoOne\SDK\AlsendoClient;
+use AlsendoOne\SDK\DTO\Request\CustomerRegisterRequest;
+
+$registered = $client->registerCustomer(
+    CustomerRegisterRequest::create()
+        ->setLogin('office@example.ro')
+        ->setEmail('office@example.ro')
+        ->setPassword('a-strong-password')
+        ->setPhone('+40712345678')
+        ->setCompanyName('Example SRL')
+        ->setTaxId('RO12345678')                  // CUI, with or without the RO prefix
+        ->setIsVatPayer(true)                     // platitor de TVA; omit to take it from the registry
+        ->setCodBankAccountNumber('RO49AAAA1B31007593840000')
+);
+
+// The new customer's own client sees the Romanian market: points without a
+// country code are Romanian ones.
+$customerClient = new AlsendoClient(
+    $registered->getAppId(),
+    $registered->getAppSecret(),
+    null,
+    AlsendoClient::ECOLET_URL
+);
+$samedayLockers = $customerClient->getPoints('SAMEDAY');
+```
+
 ### Raw request
 
 | Method | Description |
@@ -187,7 +220,10 @@ The SDK throws exceptions extending `AlsendoOne\SDK\Exception\AlsendoException`:
 - `ApiException` — the API returned an error. Note that the Apaczka API responds
   with HTTP 200 even on failures; errors are signalled by a non-200 `status`
   field in the response envelope (in practice always `400`), with the reason in
-  the `message` field.
+  the `message` field. The language of the message follows the account: for a
+  Polish account it is the user's language (Polish or English), for a Romanian
+  (Ecolet) account always English. There is no request option to pick another
+  language.
 - `ConnectionException` — the HTTP request itself failed (timeout, DNS failure,
   non-200 HTTP status, etc.).
 
