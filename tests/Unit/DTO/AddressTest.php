@@ -49,4 +49,50 @@ class AddressTest extends TestCase
         $this->assertTrue($address->getIsResidential());
         $this->assertSame('PACKETA', $address->getForeignAddressSubtype());
     }
+
+    public function testRomanianBlockEntranceAndFloorRoundTrip(): void
+    {
+        $data = [
+            'name' => 'Ion Popescu',
+            'line1' => 'Strada Exemplu 2',
+            'postal_code' => '400001',
+            'city' => 'Cluj-Napoca',
+            'country_code' => 'RO',
+            'state_code' => 'CJ',
+            'block' => 'B4',
+            'entrance' => '2',
+            'floor' => '7',
+        ];
+
+        $address = Address::fromArray($data);
+
+        $this->assertSame('B4', $address->getBlock());
+        $this->assertSame('2', $address->getEntrance());
+        $this->assertSame('7', $address->getFloor());
+        $this->assertSame($data, $address->toArray());
+    }
+
+    public function testBlockEntranceAndFloorAreLeftOutWhenNotSet(): void
+    {
+        $data = (new Address('Jan Kowalski'))->toArray();
+
+        $this->assertArrayNotHasKey('block', $data);
+        $this->assertArrayNotHasKey('entrance', $data);
+        $this->assertArrayNotHasKey('floor', $data);
+    }
+
+    public function testSettersFillBlockEntranceAndFloor(): void
+    {
+        $address = (new Address('Ion Popescu', null, null, null, 'Strada Exemplu 2', null, '400001', 'Cluj-Napoca', 'RO'))
+            ->setBlock('B4')
+            ->setEntrance('2')
+            ->setFloor('7');
+
+        $data = $address->toArray();
+
+        $this->assertSame('B4', $data['block']);
+        $this->assertSame('2', $data['entrance']);
+        $this->assertSame('7', $data['floor']);
+        $this->assertArrayNotHasKey('foreign_address_subtype', $data);
+    }
 }

@@ -10,6 +10,9 @@ class CodRequest
     private ?string $currency;
     private ?string $bankAccount;
     private ?int $bankAccountId;
+    private ?string $countryCode = null;
+    private ?string $swiftBic = null;
+    private ?string $bankName = null;
 
     public function __construct(
         int $amount,
@@ -67,6 +70,40 @@ class CodRequest
     }
 
     /**
+     * Country of the payout bank account (ISO 3166-1 alpha-2), e.g. "RO".
+     * Goes with {@see setBankAccount()} when that account is outside Poland.
+     * Without a bank account the API pays out to the account's default COD
+     * bank account and fills the country, SWIFT/BIC and bank name itself.
+     */
+    public function setCountryCode(?string $countryCode): self
+    {
+        $this->countryCode = $countryCode;
+
+        return $this;
+    }
+
+    /**
+     * SWIFT/BIC of the payout bank given with {@see setBankAccount()};
+     * required with the account country for some COD currencies.
+     */
+    public function setSwiftBic(?string $swiftBic): self
+    {
+        $this->swiftBic = $swiftBic;
+
+        return $this;
+    }
+
+    /**
+     * Name of the payout bank; required together with the SWIFT/BIC.
+     */
+    public function setBankName(?string $bankName): self
+    {
+        $this->bankName = $bankName;
+
+        return $this;
+    }
+
+    /**
      * @return array<string, mixed>
      */
     public function toArray(): array
@@ -76,6 +113,9 @@ class CodRequest
             'currency' => $this->currency,
             'bankaccount' => $this->bankAccount,
             'bankaccount_id' => $this->bankAccountId,
+            'country_code' => $this->countryCode,
+            'swift_bic' => $this->swiftBic,
+            'bank_name' => $this->bankName,
         ], static function ($value): bool {
             return $value !== null;
         });

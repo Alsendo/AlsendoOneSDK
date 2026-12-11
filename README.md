@@ -94,7 +94,7 @@ Notes:
 
 | Method | Description |
 |--------|-------------|
-| `getValuation(array $orderData)` | Get a price quote for given shipment parameters. Prices are returned **in groszy** (1 PLN = 100 groszy) |
+| `getValuation(array $orderData)` | Get a price quote for given shipment parameters. Prices are returned in **minor units** (hundredths) of the account's currency, which `getCurrency()` on each price names (e.g. `PLN`, `RON`) |
 
 ### Orders
 
@@ -104,6 +104,9 @@ Notes:
 | `getOrder(int $orderId)` | Get details of a single order |
 | `getOrders(int $page = 1, int $limit = 10)` | List orders with pagination (max 25 per page) |
 | `cancelOrder(int $orderId)` | Cancel an order |
+
+A Romanian address can carry the block of flats, staircase and floor:
+`(new Address('Ion Popescu', ...))->setBlock('B4')->setEntrance('2')->setFloor('7')`.
 
 ### Pickup scheduling
 

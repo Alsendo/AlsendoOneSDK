@@ -5,6 +5,25 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- `Address`: `block`, `entrance` and `floor` — the Romanian block of flats,
+  staircase and floor, sent with the address and read from order responses.
+  Set them with `setBlock()`, `setEntrance()` and `setFloor()`.
+- `getCurrency()` on `ValuationPrice`, `ValuationOption`, `ValuationShipment`,
+  `Order` and `Shipment` — the currency of the prices, which is the currency
+  of the account's market (`PLN`, `RON`).
+- `CodRequest`: `setCountryCode()`, `setSwiftBic()` and `setBankName()` for a
+  COD payout account outside Poland given with `setBankAccount()`; without a
+  bank account the API uses the account's default COD bank account.
+
+### Changed
+- Amounts are documented as minor units (hundredths) of `getCurrency()`
+  instead of grosze; `Address::getStateCode()` is documented as the county
+  code for Romania; order timestamps are documented as the API server's time
+  zone (Europe/Warsaw) for accounts of every market.
+
 ## [1.1.0] - 2026-08-18
 
 ### Added

@@ -20,6 +20,7 @@ class Shipment
     private int $price;
     private int $priceVat;
     private int $priceGross;
+    private ?string $currency;
 
     private function __construct(
         string $shipmentTypeCode,
@@ -34,7 +35,8 @@ class Shipment
         bool $isNstd,
         int $price,
         int $priceVat,
-        int $priceGross
+        int $priceGross,
+        ?string $currency
     ) {
         $this->shipmentTypeCode = $shipmentTypeCode;
         $this->weight = $weight;
@@ -49,6 +51,7 @@ class Shipment
         $this->price = $price;
         $this->priceVat = $priceVat;
         $this->priceGross = $priceGross;
+        $this->currency = $currency;
     }
 
     /**
@@ -69,7 +72,8 @@ class Shipment
             (bool) ($data['is_nstd'] ?? false),
             (int) ($data['price'] ?? 0),
             (int) ($data['price_vat'] ?? 0),
-            (int) ($data['price_gross'] ?? 0)
+            (int) ($data['price_gross'] ?? 0),
+            isset($data['currency']) ? (string) $data['currency'] : null
         );
     }
 
@@ -124,7 +128,7 @@ class Shipment
     }
 
     /**
-     * Net price in grosze (1 PLN = 100 groszy).
+     * Net price in minor units of {@see getCurrency()} (hundredths, e.g. 1650 = 16.50).
      */
     public function getPrice(): int
     {
@@ -140,10 +144,19 @@ class Shipment
     }
 
     /**
-     * Gross price in grosze (1 PLN = 100 groszy).
+     * Gross price in minor units of {@see getCurrency()} (hundredths).
      */
     public function getPriceGross(): int
     {
         return $this->priceGross;
+    }
+
+    /**
+     * Currency of the prices (ISO 4217, e.g. "PLN" or "RON") — the currency
+     * of the account's market. Null when the API response carries none.
+     */
+    public function getCurrency(): ?string
+    {
+        return $this->currency;
     }
 }
