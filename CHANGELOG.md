@@ -5,6 +5,23 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- Service: the Romanian carriers — GLS Romania, Posta Romana, Sameday, Cargus,
+  Pallex, FAN Courier, BooKurier and Dragon Star (ids 209, 212–219, 221–229,
+  232–239), so an order for a Romanian account goes through `OrderRequest`
+  and `Service`, and `getPickupHours()` takes them too.
+- `OrderRequest::setServiceId(int)` — a raw service id for a service the
+  `Service` class does not list yet.
+
+### Changed
+- `Service::label()` returns English names (e.g. "DPD Courier",
+  "GLS Courier Door-to-Point") instead of Polish ones; brand names such as
+  "InPost Paczkomat" are kept. Code that matches on labels should use
+  `Service::code()` or the service id instead, and a Polish UI should keep its
+  own service names.
+
 ## [1.1.0] - 2026-08-18
 
 ### Added
