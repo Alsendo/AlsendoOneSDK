@@ -20,8 +20,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Polish accounts, Romania for Romanian ones). Passing a country code works
   as before.
 - `setNip()` is documented as the tax number of the partner's market rather
-  than a Polish VAT id. The README notes that API messages are in Polish for
-  Polish accounts and in English for Romanian ones.
+  than a Polish VAT id. The README notes that API messages are in the user's
+  language for Polish accounts and in English for Romanian ones.
 
 ## [1.1.0] - 2026-08-18
 

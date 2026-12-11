@@ -143,6 +143,7 @@ default one, because the API resolves the market from the account. For a Romania
 the tax number and a Romanian IBAN for COD payouts:
 
 ```php
+use AlsendoOne\SDK\AlsendoClient;
 use AlsendoOne\SDK\DTO\Request\CustomerRegisterRequest;
 
 $registered = $client->registerCustomer(
@@ -219,9 +220,10 @@ The SDK throws exceptions extending `AlsendoOne\SDK\Exception\AlsendoException`:
 - `ApiException` — the API returned an error. Note that the Apaczka API responds
   with HTTP 200 even on failures; errors are signalled by a non-200 `status`
   field in the response envelope (in practice always `400`), with the reason in
-  the `message` field. The language of the message follows the account: Polish
-  accounts get Polish, Romanian (Ecolet) accounts get English. There is no
-  request option to pick another language.
+  the `message` field. The language of the message follows the account: for a
+  Polish account it is the user's language (Polish or English), for a Romanian
+  (Ecolet) account always English. There is no request option to pick another
+  language.
 - `ConnectionException` — the HTTP request itself failed (timeout, DNS failure,
   non-200 HTTP status, etc.).
 
