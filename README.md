@@ -106,8 +106,9 @@ Notes:
 | `cancelOrder(int $orderId)` | Cancel an order |
 
 Pick the service with `OrderRequest::setService(Service::from(Service::SamedayRomaniaNextDay))`.
-`Service` lists the services of every market (Polish and Romanian carriers);
-for a service it does not list yet, pass the id from `getServiceStructure()`
+`Service` lists the Polish and Romanian services known when the SDK version
+was released. New services reach the API first: for one the class does not
+list yet, `Service::from()` throws, so pass the id from `getServiceStructure()`
 with `OrderRequest::setServiceId(int)`.
 
 ### Pickup scheduling

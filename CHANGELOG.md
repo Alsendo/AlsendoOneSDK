@@ -18,7 +18,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - `Service::label()` returns English names (e.g. "DPD Courier",
   "GLS Courier Door-to-Point") instead of Polish ones; brand names such as
-  "InPost Paczkomat" are kept.
+  "InPost Paczkomat" are kept. Code that matches on labels should use
+  `Service::code()` or the service id instead, and a Polish UI should keep its
+  own service names.
 
 ## [1.1.0] - 2026-08-18
 
